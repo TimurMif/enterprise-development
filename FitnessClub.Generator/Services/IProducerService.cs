@@ -8,5 +8,5 @@ public interface IProducerService
     /// <summary>
     /// Отправляет коллекцию контрактов
     /// </summary>
-    public Task SendAsync<T>(IList<T> batch);
+    public Task SendAsync<T>(IList<T> batch, CancellationToken cancellationToken = default);
 }
