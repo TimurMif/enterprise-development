@@ -1,8 +1,7 @@
 namespace FitnessClub.Generator.Data;
 
 /// <summary>
-/// Каталог реалистичных названий специализаций фитнес-клуба
-/// Используется генераторами для выборки случайных специализаций
+/// Каталог названий специализаций фитнес-клуба
 /// </summary>
 public static class SpecializationCatalog
 {

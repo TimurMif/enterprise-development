@@ -1,7 +1,7 @@
 namespace FitnessClub.Generator.Data;
 
 /// <summary>
-/// Каталог русских отчеств для генерации ФИО клиентов и тренеров
+/// Каталог отчеств для генерации ФИО клиентов и тренеров
 /// </summary>
 public static class MiddleNames
 {
