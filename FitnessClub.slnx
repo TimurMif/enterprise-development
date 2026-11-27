@@ -4,6 +4,7 @@
   <Project Path="FitnessClub.Contracts/FitnessClub.Contracts.csproj" />
   <Project Path="FitnessClub.Domain.Shared\FitnessClub.Domain.Shared.csproj" Type="Classic C#" />
   <Project Path="FitnessClub.Domain/FitnessClub.Domain.csproj" />
+  <Project Path="FitnessClub.Generator\FitnessClub.Generator.csproj" Type="Classic C#" />
   <Project Path="FitnessClub.Infrastructure.EfCore\FitnessClub.Infrastructure.EfCore.csproj" Type="Classic C#" />
   <Project Path="FitnessClub.Infrastructure.InMemory/FitnessClub.Infrastructure.InMemory.csproj" />
   <Project Path="FitnessClub.Server/FitnessClub.Server.csproj" />
