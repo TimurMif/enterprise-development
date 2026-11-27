@@ -16,11 +16,13 @@ public static class ClientGenerator
     public static List<ClientEditDto> Generate(int count)
     {
         var faker = new Faker<ClientEditDto>("ru")
-            .RuleFor(c => c.FirstName, f => f.Person.FirstName)
-            .RuleFor(c => c.LastName, f => f.Person.LastName)
-            .RuleFor(c => c.Gender, f => f.Person.Gender == Bogus.DataSets.Name.Gender.Male 
-                ? Gender.Male 
-                : Gender.Female)
+            .RuleFor(c => c.Gender, f => f.Random.Bool() ? Gender.Male : Gender.Female)
+            .RuleFor(c => c.FirstName, (f, c) => c.Gender == Gender.Male
+                ? f.Name.FirstName(Bogus.DataSets.Name.Gender.Male)
+                : f.Name.FirstName(Bogus.DataSets.Name.Gender.Female))
+            .RuleFor(c => c.LastName, (f, c) => c.Gender == Gender.Male
+                ? f.Name.LastName(Bogus.DataSets.Name.Gender.Male)
+                : f.Name.LastName(Bogus.DataSets.Name.Gender.Female))
             .RuleFor(c => c.MiddleName, (f, c) => c.Gender == Gender.Male
                 ? f.PickRandom(MiddleNames.Male)
                 : f.PickRandom(MiddleNames.Female))

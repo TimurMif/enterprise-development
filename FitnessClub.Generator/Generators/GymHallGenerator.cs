@@ -10,27 +10,17 @@ namespace FitnessClub.Generator.Generators;
 public static class GymHallGenerator
 {
     /// <summary>
-    /// Выбирает случайное название из списка доступных и удаляет его оттуда
+    /// Генерирует залы из каталога
     /// </summary>
-    private static string PickAndRemove(Faker f, List<string> availableNames)
+    public static List<GymHallEditDto> Generate()
     {
-        var idx = f.Random.Number(0, availableNames.Count - 1);
-        var name = availableNames[idx];
-        availableNames.RemoveAt(idx);
-        return name;
+        var faker = new Faker();
+        return GymHallCatalog.Names
+            .Select(name => new GymHallEditDto
+            {
+                Name = name,
+                Capacity = faker.Random.Int(2, 30)
+            })
+            .ToList();
     }
-    
-    /// <summary>
-    /// Генерирует заданное количество залов с уникальными названиями
-    /// </summary>
-    public static List<GymHallEditDto> Generate(int count)
-    {
-        var availableNames = new List<string>(GymHallCatalog.Names);
-
-        return new Faker<GymHallEditDto>()
-            .RuleFor(h => h.Name, f => PickAndRemove(f, availableNames))
-            .RuleFor(h => h.Capacity, f => f.Random.Int(2, 30))
-            .Generate(count);
-    }
-
 }

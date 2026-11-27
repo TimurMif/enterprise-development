@@ -10,26 +10,10 @@ namespace FitnessClub.Generator.Generators;
 public static class SpecializationGenerator
 {
     /// <summary>
-    /// Выбирает случайное название из списка доступных и удаляет его оттуда
+    /// Генерирует все контракты специализаций из каталога
     /// </summary>
-    private static string PickAndRemove(Faker f, List<string> availableNames)
-    {
-        var idx = f.Random.Number(0, availableNames.Count - 1);
-        var name = availableNames[idx];
-        availableNames.RemoveAt(idx);
-
-        return name;
-    }
-    
-    /// <summary>
-    /// Генерирует заданное количество контрактов случайных специализаций
-    /// </summary>
-    public static List<SpecializationEditDto> Generate(int count)
-    {
-        var availableNames = new List<string>(SpecializationCatalog.Names);
-
-        return new Faker<SpecializationEditDto>()
-            .RuleFor(s => s.Name, f => PickAndRemove(f, availableNames))
-            .Generate(count);
-    }
+    public static List<SpecializationEditDto> Generate() =>
+        SpecializationCatalog.Names
+            .Select(name => new SpecializationEditDto { Name = name })
+            .ToList();
 }
