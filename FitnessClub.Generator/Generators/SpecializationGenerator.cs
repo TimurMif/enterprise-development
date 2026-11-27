@@ -1,4 +1,3 @@
-using Bogus;
 using FitnessClub.Contracts.Dto;
 using FitnessClub.Generator.Data;
 
