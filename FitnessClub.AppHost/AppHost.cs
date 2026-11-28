@@ -18,7 +18,11 @@ var natsSubjectPrefix = builder.AddParameter("NatsSubjectPrefix");
 
 builder.AddDotnetProject("FitnessClubApi", "../FitnessClub.Server/FitnessClub.Server.csproj")
     .WithReference(fitnessClubDb, "Postgres")
-    .WaitFor(fitnessClubDb);
+    .WaitFor(fitnessClubDb)
+    .WithReference(nats)
+    .WaitFor(nats)
+    .WithEnvironment("Nats:StreamName", natsStream)
+    .WithEnvironment("Nats:SubjectPrefix", natsSubjectPrefix);
 
 builder.AddDotnetProject("FitnessClubGenerator", "../FitnessClub.Generator.Nats.Host/FitnessClub.Generator.Nats.Host.csproj")
     .WithReference(nats)

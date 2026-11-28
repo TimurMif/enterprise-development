@@ -19,7 +19,7 @@ public static class GymHallGenerator
             .Select(name => new GymHallEditDto
             {
                 Name = name,
-                Capacity = faker.Random.Int(2, 30)
+                Capacity = faker.Random.Int(4, 30)
             })
             .ToList();
     }

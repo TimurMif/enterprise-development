@@ -8,6 +8,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <PackageReference Include="Aspire.NATS.Net" Version="17.0.0" />
         <PackageReference Include="Aspire.Npgsql.EntityFrameworkCore.PostgreSQL" Version="17.0.0-preview.1.26567.5" />
         <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
         <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
@@ -22,6 +23,7 @@
         <ProjectReference Include="..\FitnessClub.Contracts\FitnessClub.Contracts.csproj" />
         <ProjectReference Include="..\FitnessClub.Domain\FitnessClub.Domain.csproj" />
         <ProjectReference Include="..\FitnessClub.Infrastructure.EfCore\FitnessClub.Infrastructure.EfCore.csproj" />
+        <ProjectReference Include="..\FitnessClub.Infrastructure.Nats\FitnessClub.Infrastructure.Nats.csproj" />
         <ProjectReference Include="..\FitnessClub.ServiceDefaults\FitnessClub.ServiceDefaults.csproj" />
     </ItemGroup>
 

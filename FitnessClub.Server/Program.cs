@@ -6,15 +6,18 @@ using FitnessClub.Infrastructure.EfCore;
 using FitnessClub.Infrastructure.EfCore.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
+using FitnessClub.Infrastructure.Nats;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
 
 builder.AddNpgsqlDbContext<FitnessClubDbContext>("Postgres");
+builder.AddNatsClient("fitnessclub-nats");
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
+builder.Services.AddHostedService<FitnessClubNatsConsumer>();
 
 builder.Services.AddScoped<IRepository<Client>, ClientEfCoreRepository>();
 builder.Services.AddScoped<IRepository<Trainer>, TrainerEfCoreRepository>();
