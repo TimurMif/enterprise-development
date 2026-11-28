@@ -1,13 +1,14 @@
 <Solution>
-  <Project Path="FitnessClub.AppHost\FitnessClub.AppHost.csproj" Type="Classic C#" />
+  <Project Path="FitnessClub.AppHost\FitnessClub.AppHost.csproj" Type="C#" />
   <Project Path="FitnessClub.Application/FitnessClub.Application.csproj" />
   <Project Path="FitnessClub.Contracts/FitnessClub.Contracts.csproj" />
-  <Project Path="FitnessClub.Domain.Shared\FitnessClub.Domain.Shared.csproj" Type="Classic C#" />
+  <Project Path="FitnessClub.Domain.Shared\FitnessClub.Domain.Shared.csproj" Type="C#" />
   <Project Path="FitnessClub.Domain/FitnessClub.Domain.csproj" />
-  <Project Path="FitnessClub.Generator\FitnessClub.Generator.csproj" Type="Classic C#" />
-  <Project Path="FitnessClub.Infrastructure.EfCore\FitnessClub.Infrastructure.EfCore.csproj" Type="Classic C#" />
+  <Project Path="FitnessClub.Generator.Nats.Host\FitnessClub.Generator.Nats.Host.csproj" Type="C#" />
+  <Project Path="FitnessClub.Generator\FitnessClub.Generator.csproj" Type="C#" />
+  <Project Path="FitnessClub.Infrastructure.EfCore\FitnessClub.Infrastructure.EfCore.csproj" Type="C#" />
   <Project Path="FitnessClub.Infrastructure.InMemory/FitnessClub.Infrastructure.InMemory.csproj" />
   <Project Path="FitnessClub.Server/FitnessClub.Server.csproj" />
-  <Project Path="FitnessClub.ServiceDefaults\FitnessClub.ServiceDefaults.csproj" Type="Classic C#" />
+  <Project Path="FitnessClub.ServiceDefaults\FitnessClub.ServiceDefaults.csproj" Type="C#" />
   <Project Path="FitnessClub.Tests/FitnessClub.Tests.csproj" />
 </Solution>

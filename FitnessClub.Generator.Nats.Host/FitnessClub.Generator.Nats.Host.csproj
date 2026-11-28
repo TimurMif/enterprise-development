@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <UserSecretsId>dotnet-FitnessClub.Generator.Nats.Host-4955ad00-048a-4dc6-aa58-72d721cb9236</UserSecretsId>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Aspire.NATS.Net" Version="17.0.0" />
+        <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.12" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\FitnessClub.Generator\FitnessClub.Generator.csproj" />
+      <ProjectReference Include="..\FitnessClub.ServiceDefaults\FitnessClub.ServiceDefaults.csproj" />
+    </ItemGroup>
+</Project>
