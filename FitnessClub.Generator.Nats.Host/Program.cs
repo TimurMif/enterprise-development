@@ -9,7 +9,8 @@ builder.AddServiceDefaults();
 builder.AddNatsClient("fitnessclub-nats");
 builder.Services.AddSingleton<IProducerService, FitnessClubNatsProducer>();
 builder.Services.AddHostedService<GeneratorService>();
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddApplicationPart(typeof(FitnessClub.Generator.Controllers.GeneratorController).Assembly);
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
