@@ -1,11 +1,27 @@
 using FitnessClub.Generator.Nats.Host;
 using FitnessClub.Generator.Services;
+using Microsoft.AspNetCore.Builder;
+using Scalar.AspNetCore;
 
-var builder = Host.CreateApplicationBuilder(args);
+var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
 builder.AddNatsClient("fitnessclub-nats");
-builder.Services.AddScoped<IProducerService, FitnessClubNatsProducer>();
+builder.Services.AddSingleton<IProducerService, FitnessClubNatsProducer>();
 builder.Services.AddHostedService<GeneratorService>();
+builder.Services.AddControllers();
+builder.Services.AddOpenApi();
 
-builder.Build().Run();
+var app = builder.Build();
+
+app.MapDefaultEndpoints();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+    app.MapScalarApiReference();
+}
+
+app.MapControllers();
+
+app.Run();
