@@ -9,7 +9,7 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Aspire.NATS.Net" Version="17.0.0" />
+        <PackageReference Include="Aspire.NATS.Net" Version="13.6.5" />
         <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
         <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.12" />
         <PackageReference Include="Scalar.AspNetCore" Version="3.0.2" />

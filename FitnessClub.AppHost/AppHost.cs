@@ -16,7 +16,7 @@ var waitTime = builder.AddParameter("GeneratorWaitTime");
 var natsStream = builder.AddParameter("NatsStream");
 var natsSubjectPrefix = builder.AddParameter("NatsSubjectPrefix");
 
-builder.AddDotnetProject("FitnessClubApi", "../FitnessClub.Server/FitnessClub.Server.csproj")
+builder.AddProject<Projects.FitnessClub_Server>("FitnessClubApi")
     .WithReference(fitnessClubDb, "Postgres")
     .WaitFor(fitnessClubDb)
     .WithReference(nats)
@@ -24,7 +24,7 @@ builder.AddDotnetProject("FitnessClubApi", "../FitnessClub.Server/FitnessClub.Se
     .WithEnvironment("Nats:StreamName", natsStream)
     .WithEnvironment("Nats:SubjectPrefix", natsSubjectPrefix);
 
-builder.AddDotnetProject("FitnessClubGenerator", "../FitnessClub.Generator.Nats.Host/FitnessClub.Generator.Nats.Host.csproj")
+builder.AddProject<Projects.FitnessClub_Generator_Nats_Host>("FitnessClubGenerator")
     .WithReference(nats)
     .WaitFor(nats)
     .WithEnvironment("Generator:BatchSize", batchSize)
