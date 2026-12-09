@@ -16,13 +16,15 @@ var waitTime = builder.AddParameter("GeneratorWaitTime");
 var natsStream = builder.AddParameter("NatsStream");
 var natsSubjectPrefix = builder.AddParameter("NatsSubjectPrefix");
 
-builder.AddProject<Projects.FitnessClub_Server>("FitnessClubApi")
+var api = builder.AddProject<Projects.FitnessClub_Server>("FitnessClubApi")
     .WithReference(fitnessClubDb, "Postgres")
     .WaitFor(fitnessClubDb)
     .WithReference(nats)
     .WaitFor(nats)
     .WithEnvironment("Nats:StreamName", natsStream)
-    .WithEnvironment("Nats:SubjectPrefix", natsSubjectPrefix);
+    .WithEnvironment("Nats:SubjectPrefix", natsSubjectPrefix)
+    .WithEndpoint("https", e => e.Port = 7121)
+    .WithEndpoint("http", e => e.Port = 5121);
 
 builder.AddProject<Projects.FitnessClub_Generator_Nats_Host>("FitnessClubGenerator")
     .WithReference(nats)
@@ -32,5 +34,12 @@ builder.AddProject<Projects.FitnessClub_Generator_Nats_Host>("FitnessClubGenerat
     .WithEnvironment("Generator:WaitTime", waitTime)
     .WithEnvironment("Nats:StreamName", natsStream)
     .WithEnvironment("Nats:SubjectPrefix", natsSubjectPrefix);
+
+builder.AddProject<Projects.FitnessClub_Wasm>("fitnessclubclient")
+    .WithReference(api)
+    .WaitFor(api)
+    .WithExternalHttpEndpoints()
+    .WithEndpoint("https", e => e.Port = 7170)
+    .WithEndpoint("http",  e => e.Port = 5270);
 
 builder.Build().Run();

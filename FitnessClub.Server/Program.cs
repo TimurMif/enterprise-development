@@ -12,6 +12,18 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
 
+var allowedOrigins = builder.Configuration
+    .GetSection("Cors:AllowedOrigins")
+    .Get<string[]>() ?? [];
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("BlazorClient", policy =>
+        policy.WithOrigins(allowedOrigins)
+            .AllowAnyHeader()
+            .AllowAnyMethod());
+});
+
 builder.AddNpgsqlDbContext<FitnessClubDbContext>("Postgres");
 builder.AddNatsClient("fitnessclub-nats");
 
@@ -45,6 +57,8 @@ if (app.Environment.IsDevelopment())
     var context = scope.ServiceProvider.GetRequiredService<FitnessClubDbContext>();
     context.Database.Migrate();
 }
+
+app.UseCors("BlazorClient");
 
 app.MapControllers();
 

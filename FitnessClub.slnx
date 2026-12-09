@@ -12,4 +12,5 @@
   <Project Path="FitnessClub.Server/FitnessClub.Server.csproj" />
   <Project Path="FitnessClub.ServiceDefaults\FitnessClub.ServiceDefaults.csproj" Type="C#" />
   <Project Path="FitnessClub.Tests/FitnessClub.Tests.csproj" />
+  <Project Path="FitnessClub.Wasm\FitnessClub.Wasm.csproj" Type="Classic C#" />
 </Solution>

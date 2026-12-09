@@ -1,0 +1,163 @@
+@page "/specializations"
+@using FitnessClub.Contracts.Dto
+@using FitnessClub.Wasm.Services
+@inject CrudApiService Crud
+@using System.Net
+@inject IJSRuntime JS
+
+<PageTitle>Специализации</PageTitle>
+
+<h1>Специализации тренеров</h1>
+
+@if (!string.IsNullOrEmpty(error))
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<div class="card p-3 mb-4">
+    <h4>@(editingId.HasValue ? "Редактирование специализации" : "Добавление специализации")</h4>
+
+    <div class="mb-3">
+        <label class="form-label">Название</label>
+        <input class="form-control" @bind="name" disabled="@isBusy" />
+    </div>
+
+    <button class="btn btn-primary" @onclick="SaveAsync" disabled="@isBusy">
+        @(editingId.HasValue ? "Сохранить изменения" : "Добавить")
+    </button>
+
+    @if (editingId.HasValue)
+    {
+        <button class="btn btn-secondary ms-2" @onclick="ResetForm" disabled="@isBusy">Отмена</button>
+    }
+</div>
+
+<h4>Список специализаций</h4>
+
+@if (isBusy && items.Count == 0)
+{
+    <p>Загрузка...</p>
+}
+else if (items.Count == 0)
+{
+    <p>Специализации не найдены.</p>
+}
+else
+{
+    <table class="table table-striped table-hover">
+        <thead>
+            <tr>
+                <th style="width:80px">ID</th>
+                <th>Название</th>
+                <th style="width:220px">Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in items)
+            {
+                <tr>
+                    <td>@item.Id</td>
+                    <td>@item.Name</td>
+                    <td>
+                        <button class="btn btn-sm btn-warning" @onclick="() => StartEdit(item)" disabled="@isBusy">
+                            Изменить
+                        </button>
+                        <button class="btn btn-sm btn-danger ms-1" @onclick="() => DeleteAsync(item.Id)" disabled="@isBusy">
+                            Удалить
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<SpecializationDto> items = [];
+    private string name = "";
+    private int? editingId;
+    private string error = "";
+    private bool isBusy;
+
+    protected override async Task OnInitializedAsync() => await ExecuteAsync(LoadAsync);
+
+    private async Task LoadAsync()
+        => items = (await Crud.GetAllAsync<SpecializationDto>("Specializations"))
+                   .OrderBy(x => x.Id).ToList();
+
+    private async Task SaveAsync()
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            error = "Название не может быть пустым.";
+            return;
+        }
+
+        await ExecuteAsync(async () =>
+        {
+            var dto = new SpecializationEditDto { Name = name };
+
+            if (editingId.HasValue)
+                await Crud.UpdateAsync("Specializations", editingId.Value, dto);
+            else
+                await Crud.CreateAsync("Specializations", dto);
+
+            ResetForm();
+            await LoadAsync();
+        });
+    }
+
+    private void StartEdit(SpecializationDto item)
+    {
+        editingId = item.Id;
+        name = item.Name;
+        error = "";
+    }
+
+    private async Task DeleteAsync(int id)
+    {
+        await ExecuteAsync(async () =>
+        {
+            if (!await JS.InvokeAsync<bool>("confirm", "Удалить специализацию?"))
+                return;
+
+            await Crud.DeleteAsync("Specializations", id);
+
+            if (editingId == id) ResetForm();
+            await LoadAsync();
+        });
+    }
+
+    private void ResetForm()
+    {
+        editingId = null;
+        name = "";
+    }
+
+    private async Task ExecuteAsync(Func<Task> action)
+    {
+        error = "";
+        isBusy = true;
+        try
+        {
+            await action();
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.Conflict)
+        {
+            error = "Невозможно удалить: эта специализация назначена одному или нескольким тренерам. " +
+                    "Сначала измените или удалите связанных тренеров.";
+        }
+        catch (HttpRequestException ex)
+        {
+            error = $"Сервер вернул ошибку {(int?)ex.StatusCode}: {ex.Message}";
+        }
+        catch (Exception ex)
+        {
+            error = $"Не удалось выполнить операцию: {ex.Message}";
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+}

@@ -12,6 +12,7 @@
     <ItemGroup>
       <ProjectReference Include="..\FitnessClub.Server\FitnessClub.Server.csproj" />
       <ProjectReference Include="..\FitnessClub.Generator.Nats.Host\FitnessClub.Generator.Nats.Host.csproj" />
+      <ProjectReference Include="..\FitnessClub.Wasm\FitnessClub.Wasm.csproj" />
     </ItemGroup>
 
     <ItemGroup>
