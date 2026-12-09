@@ -1,0 +1,294 @@
+@page "/trainers"
+@using FitnessClub.Contracts.Dto
+@using FitnessClub.Domain.Enums
+@using FitnessClub.Wasm.Services
+@inject CrudApiService Crud
+@inject IJSRuntime Js
+
+<PageTitle>Тренеры</PageTitle>
+
+<h1>Тренеры фитнес-клуба</h1>
+
+@if (!string.IsNullOrEmpty(_error))
+{
+    <div class="alert alert-danger">@_error</div>
+}
+
+<div class="card p-3 mb-4">
+    <h4>@(_editingId.HasValue ? "Редактирование тренера" : "Добавление тренера")</h4>
+
+    <EditForm Model="@_model" OnValidSubmit="SaveAsync">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Фамилия *</label>
+                <InputText class="form-control" @bind-Value="_model.LastName" disabled="@_isBusy" />
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Имя *</label>
+                <InputText class="form-control" @bind-Value="_model.FirstName" disabled="@_isBusy" />
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Отчество</label>
+                <InputText class="form-control" @bind-Value="_model.MiddleName" disabled="@_isBusy" />
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Пол *</label>
+                <InputSelect class="form-select" @bind-Value="_model.Gender" disabled="@_isBusy">
+                    <option value="@Gender.Male">Мужской</option>
+                    <option value="@Gender.Female">Женский</option>
+                </InputSelect>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Дата рождения *</label>
+                <InputDate class="form-control" @bind-Value="_model.DateOfBirth" disabled="@_isBusy" />
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Номер паспорта *</label>
+                <InputText class="form-control" @bind-Value="_model.PassportNumber" disabled="@_isBusy" placeholder="4001 123456" />
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Телефон *</label>
+                <InputText class="form-control" @bind-Value="_model.PhoneNumber" disabled="@_isBusy" placeholder="+7 (999) 123-45-67" />
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Стаж (лет) *</label>
+                <InputNumber class="form-control" @bind-Value="_model.ExperienceYears" disabled="@_isBusy" />
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Специализация *</label>
+                <InputSelect class="form-select" @bind-Value="_model.SpecializationId" disabled="@_isBusy">
+                    @if (_specializations.Count == 0)
+                    {
+                        <option value="0">Загрузка...</option>
+                    }
+                    else
+                    {
+                        @foreach (var spec in _specializations)
+                        {
+                            <option value="@spec.Id">@spec.Name</option>
+                        }
+                    }
+                </InputSelect>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" disabled="@_isBusy">
+            @(_editingId.HasValue ? "Сохранить изменения" : "Добавить тренера")
+        </button>
+
+        @if (_editingId.HasValue)
+        {
+            <button type="button" class="btn btn-secondary ms-2" @onclick="ResetForm" disabled="@_isBusy">
+                Отмена
+            </button>
+        }
+    </EditForm>
+</div>
+
+<h4>Список тренеров</h4>
+
+@if (_isBusy && _trainers.Count == 0)
+{
+    <p>Загрузка...</p>
+}
+else if (_trainers.Count == 0)
+{
+    <p class="text-muted">Тренеры не найдены.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th style="width:60px">ID</th>
+                    <th>Фамилия</th>
+                    <th>Имя</th>
+                    <th>Отчество</th>
+                    <th style="width:60px">Пол</th>
+                    <th style="width:110px">Рождение</th>
+                    <th>Паспорт</th>
+                    <th>Телефон</th>
+                    <th>Специализация</th>
+                    <th style="width:70px">Стаж</th>
+                    <th style="width:160px">Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var t in _trainers)
+                {
+                    <tr>
+                        <td>@t.Id</td>
+                        <td>@t.LastName</td>
+                        <td>@t.FirstName</td>
+                        <td>@t.MiddleName</td>
+                        <td>@(t.Gender == Gender.Male ? "М" : "Ж")</td>
+                        <td>@t.DateOfBirth.ToString("dd.MM.yyyy")</td>
+                        <td>@t.PassportNumber</td>
+                        <td>@PhoneFormatter.Format(t.PhoneNumber)</td>
+                        <td>@t.Specialization?.Name</td>
+                        <td>@t.ExperienceYears</td>
+                        <td>
+                            <button class="btn btn-sm btn-warning" @onclick="() => StartEdit(t)" disabled="@_isBusy">
+                                Изменить
+                            </button>
+                            <button class="btn btn-sm btn-danger ms-1" @onclick="() => DeleteAsync(t.Id)" disabled="@_isBusy">
+                                Удалить
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    private List<TrainerDto> _trainers = [];
+    private List<SpecializationDto> _specializations = [];
+
+    private TrainerEditDto _model = new()
+    {
+        Gender = Gender.Male,
+        DateOfBirth = new DateOnly(1990,
+            1,
+            1),
+        ExperienceYears = 1,
+        SpecializationId = 1,
+        PassportNumber = string.Empty,
+        FirstName = string.Empty,
+        LastName = string.Empty,
+        PhoneNumber = string.Empty
+    };
+
+    private int? _editingId;
+    private string _error = "";
+    private bool _isBusy;
+
+    protected override async Task OnInitializedAsync() => await ExecuteAsync(LoadAsync);
+
+    private async Task LoadAsync()
+    {
+        var trainersTask = Crud.GetAllAsync<TrainerDto>("Trainers");
+        var specsTask = Crud.GetAllAsync<SpecializationDto>("Specializations");
+    
+        await Task.WhenAll(trainersTask, specsTask);
+    
+        _trainers = trainersTask.Result.OrderBy(x => x.Id).ToList();
+        _specializations = specsTask.Result.OrderBy(x => x.Id).ToList();
+    }
+
+    private async Task SaveAsync()
+    {
+        await ExecuteAsync(async () =>
+        {
+            if (_editingId.HasValue)
+                await Crud.UpdateAsync("Trainers", _editingId.Value, _model);
+            else
+                await Crud.CreateAsync("Trainers", _model);
+
+            ResetForm();
+            await LoadAsync();
+        });
+    }
+
+    private void StartEdit(TrainerDto trainer)
+    {
+        _editingId = trainer.Id;
+        _model = new TrainerEditDto
+        {
+            LastName = trainer.LastName,
+            FirstName = trainer.FirstName,
+            MiddleName = trainer.MiddleName,
+            Gender = trainer.Gender,
+            DateOfBirth = trainer.DateOfBirth,
+            PassportNumber = trainer.PassportNumber,
+            PhoneNumber = PhoneFormatter.Format(trainer.PhoneNumber),
+            ExperienceYears = trainer.ExperienceYears,
+            SpecializationId = trainer.SpecializationId
+        };
+        _error = "";
+    }
+
+    private async Task DeleteAsync(int id)
+    {
+        await ExecuteAsync(async () =>
+        {
+            if (!await Js.InvokeAsync<bool>("confirm", "Удалить тренера?"))
+                return;
+
+            await Crud.DeleteAsync("Trainers", id);
+
+            if (_editingId == id) ResetForm();
+            await LoadAsync();
+        });
+    }
+
+    private void ResetForm()
+    {
+        _editingId = null;
+        _model = new TrainerEditDto
+        {
+            Gender = Gender.Male,
+            DateOfBirth = new DateOnly(1990,
+                1,
+                1),
+            ExperienceYears = 1,
+            SpecializationId = _specializations.Count > 0
+                ? _specializations[0].Id
+                : 1,
+            PassportNumber = string.Empty,
+            FirstName = string.Empty,
+            LastName = string.Empty,
+            PhoneNumber = string.Empty
+        };
+        _error = "";
+    }
+
+    private async Task ExecuteAsync(Func<Task> action)
+    {
+        _error = "";
+        _isBusy = true;
+        try
+        {
+            await action();
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.Conflict)
+        {
+            _error = "Невозможно удалить: этот тренер проводит тренировки. Сначала удалите связанные тренировки.";
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.BadRequest)
+        {
+            _error = "Сервер отклонил запрос: проверьте корректность введённых данных.";
+        }
+        catch (HttpRequestException ex)
+        {
+            _error = $"Сервер вернул ошибку {(int?)ex.StatusCode}: {ex.Message}";
+        }
+        catch (Exception ex)
+        {
+            _error = $"Не удалось выполнить операцию: {ex.Message}";
+        }
+        finally
+        {
+            _isBusy = false;
+        }
+    }
+}
