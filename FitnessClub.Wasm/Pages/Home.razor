@@ -1,7 +1,115 @@
 ﻿@page "/"
+@using FitnessClub.Contracts.Dto
+@using FitnessClub.Wasm.Services
+@inject CrudApiService Crud
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Olympus — фитнес-клуб</PageTitle>
 
-<h1>Hello, world!</h1>
+<div class="olimp-hero text-center mb-4">
+    <div class="d-inline-block"><OlympusLogo Size="84" /></div>
+    <h1 class="display-5 fw-bold mt-3 mb-1">Olympus</h1>
+    <p class="lead text-muted mb-0">Фитнес-клуб — территория твоей силы</p>
+</div>
 
-Welcome to your new app.
+@if (_isLoading)
+{
+    <div class="text-center my-5">
+        <div class="spinner-border" style="color: var(--olimp-orange)" role="status">
+            <span class="visually-hidden">Загрузка...</span>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row text-center g-3 g-xl-4 mb-4 justify-content-center">
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="olimp-stat">
+                <div class="olimp-stat-value">@_clientsCount</div>
+                <div class="olimp-stat-label">клиентов</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="olimp-stat">
+                <div class="olimp-stat-value">@_trainersCount</div>
+                <div class="olimp-stat-label">тренеров</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="olimp-stat">
+                <div class="olimp-stat-value">@_hallsCount</div>
+                <div class="olimp-stat-label">залов</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="olimp-stat">
+                <div class="olimp-stat-value">@_specializationsCount</div>
+                <div class="olimp-stat-label">направлений</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="olimp-stat">
+                <div class="olimp-stat-value">@_sessionsCount</div>
+                <div class="olimp-stat-label">тренировок</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="olimp-stat">
+                <div class="olimp-stat-value">@_totalCapacity</div>
+                <div class="olimp-stat-label">мест в залах</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="olimp-about">
+                <h5 class="mb-3">О клубе</h5>
+                <p class="mb-2">
+                    <strong>OLIMP</strong> — современный фитнес-клуб, в котором работают
+                    @_trainersCount тренеров по @_specializationsCount направлениям:
+                    от йоги и пилатеса до кроссфита и единоборств.
+                </p>
+                <p class="mb-0 text-muted small">
+                    Показатели на этой странице обновляются автоматически из базы данных клуба.
+                </p>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private int _clientsCount;
+    private int _trainersCount;
+    private int _hallsCount;
+    private int _specializationsCount;
+    private int _sessionsCount;
+    private int _totalCapacity;
+    private bool _isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var clientsTask = Crud.GetAllAsync<ClientDto>("Clients");
+            var trainersTask = Crud.GetAllAsync<TrainerDto>("Trainers");
+            var hallsTask = Crud.GetAllAsync<GymHallDto>("GymHalls");
+            var specsTask = Crud.GetAllAsync<SpecializationDto>("Specializations");
+            var sessionsTask = Crud.GetAllAsync<TrainingSessionDto>("TrainingSessions");
+
+            await Task.WhenAll(clientsTask, trainersTask, hallsTask, specsTask, sessionsTask);
+
+            var halls = await hallsTask;
+
+            _clientsCount = (await clientsTask).Count;
+            _trainersCount = (await trainersTask).Count;
+            _hallsCount = halls.Count;
+            _specializationsCount = (await specsTask).Count;
+            _sessionsCount = (await sessionsTask).Count;
+            _totalCapacity = halls.Sum(h => h.Capacity);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+}

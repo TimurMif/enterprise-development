@@ -113,3 +113,174 @@ code {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
 }
+
+
+:root {
+    --olimp-orange: #ff6a00;
+    --olimp-orange-dark: #ff7410;
+    --olimp-orange-soft: #fff3e8;
+}
+
+.sidebar {
+    background-image: linear-gradient(180deg, var(--olimp-orange) 0%, var(--olimp-orange-dark) 70%, #ff7410 100%);
+}
+
+.sidebar .navbar-brand {
+    color: #fff;
+}
+
+.olimp-brand {
+    font-weight: 800;
+    letter-spacing: 0.22em;
+}
+
+.nav-scrollable .nav-link {
+    color: #fff;
+}
+
+.nav-scrollable .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.18);
+    color: #fff;
+}
+
+.nav-scrollable .nav-link.active {
+    background-color: #fff;
+    color: var(--olimp-orange-dark);
+    font-weight: 600;
+}
+
+
+.btn-primary {
+    --bs-btn-bg: var(--olimp-orange);
+    --bs-btn-border-color: var(--olimp-orange);
+    --bs-btn-hover-bg: var(--olimp-orange-dark);
+    --bs-btn-hover-border-color: var(--olimp-orange-dark);
+    --bs-btn-active-bg: var(--olimp-orange-dark);
+    --bs-btn-active-border-color: var(--olimp-orange-dark);
+    --bs-btn-disabled-bg: var(--olimp-orange);
+    --bs-btn-disabled-border-color: var(--olimp-orange);
+}
+
+.table-dark {
+    --bs-table-bg: var(--olimp-orange-dark);
+    --bs-table-border-color: var(--olimp-orange-dark);
+}
+
+.olimp-hero h1 {
+    color: var(--olimp-orange);
+    letter-spacing: 0.18em;
+}
+
+.olimp-stat {
+    background: #fff;
+    border: 1px solid #eee;
+    border-top: 4px solid var(--olimp-orange);
+    border-radius: 12px;
+    padding: 1.1rem 0.5rem;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    height: 100%;
+}
+
+.olimp-stat-value {
+    font-size: 2.1rem;
+    font-weight: 700;
+    color: var(--olimp-orange);
+    line-height: 1.1;
+}
+
+.olimp-stat-label {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.75rem;
+    color: #6c757d;
+    margin-top: 0.25rem;
+}
+
+.olimp-about {
+    background: var(--olimp-orange-soft);
+    border-left: 4px solid var(--olimp-orange);
+    border-radius: 12px;
+    padding: 1.5rem 2rem;
+}
+
+.olimp-icon-btn {
+    width: 2.1rem;
+    height: 2.1rem;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    line-height: 1;
+}
+
+.olimp-404 {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 3rem 1.5rem;
+    min-height: calc(100vh - 200px);
+}
+
+.olimp-404-icon {
+    width: 100%;
+    max-width: 340px;
+    height: auto;
+    margin-bottom: 1.5rem;
+    filter: drop-shadow(0 8px 24px rgba(255, 107, 0, 0.25));
+    animation: olimp-404-bounce 2.4s ease-in-out infinite;
+}
+
+@keyframes olimp-404-bounce {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    25%      { transform: translateY(-8px) rotate(-1.5deg); }
+    75%      { transform: translateY(-8px) rotate(1.5deg); }
+}
+
+.olimp-404-code {
+    font-size: clamp(5rem, 18vw, 9rem);
+    font-weight: 900;
+    line-height: 1;
+    margin: 0;
+    background: linear-gradient(135deg, #ff6b00 0%, #e05e00 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    letter-spacing: 0.05em;
+    text-shadow: 0 4px 30px rgba(255, 107, 0, 0.3);
+}
+
+.olimp-404-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #212529;
+    margin: 0.5rem 0 1rem;
+}
+
+.olimp-404-text {
+    font-size: 1.05rem;
+    color: #6c757d;
+    max-width: 480px;
+    line-height: 1.6;
+    margin-bottom: 2rem;
+}
+
+.olimp-404-btn {
+    padding: 0.85rem 2.5rem;
+    font-weight: 600;
+    border-radius: 50px;
+    box-shadow: 0 6px 20px rgba(255, 107, 0, 0.35);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.olimp-404-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 28px rgba(255, 107, 0, 0.45);
+}
+
+.olimp-404-hint {
+    margin-top: 2rem;
+    max-width: 400px;
+}

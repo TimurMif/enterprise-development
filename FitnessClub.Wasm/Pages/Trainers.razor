@@ -146,12 +146,16 @@ else
                         <td>@t.Specialization?.Name</td>
                         <td>@t.ExperienceYears</td>
                         <td>
-                            <button class="btn btn-sm btn-warning" @onclick="() => StartEdit(t)" disabled="@_isBusy">
-                                Изменить
-                            </button>
-                            <button class="btn btn-sm btn-danger ms-1" @onclick="() => DeleteAsync(t.Id)" disabled="@_isBusy">
-                                Удалить
-                            </button>
+                            <div class="d-flex gap-1">
+                                <button class="btn btn-sm btn-warning olimp-icon-btn" title="Изменить"
+                                        @onclick="() => StartEdit(t)" disabled="@_isBusy">
+                                    <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                                </button>
+                                <button class="btn btn-sm btn-danger olimp-icon-btn" title="Удалить"
+                                        @onclick="() => DeleteAsync(t.Id)" disabled="@_isBusy">
+                                    <i class="bi bi-trash-fill" aria-hidden="true"></i>
+                                </button>
+                            </div>
                         </td>
                     </tr>
                 }

@@ -134,12 +134,16 @@ else
                         <td>@client.SubscriptionStartDate.ToString("dd.MM.yyyy")</td>
                         <td>@client.SubscriptionEndDate.ToString("dd.MM.yyyy")</td>
                         <td>
-                            <button class="btn btn-sm btn-warning" @onclick="() => StartEdit(client)" disabled="@_isBusy">
-                                Изменить
-                            </button>
-                            <button class="btn btn-sm btn-danger ms-1" @onclick="() => DeleteAsync(client.Id)" disabled="@_isBusy">
-                                Удалить
-                            </button>
+                            <div class="d-flex gap-1">
+                                <button class="btn btn-sm btn-warning olimp-icon-btn" title="Изменить"
+                                        @onclick="() => StartEdit(client)" disabled="@_isBusy">
+                                    <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                                </button>
+                                <button class="btn btn-sm btn-danger olimp-icon-btn" title="Удалить"
+                                        @onclick="() => DeleteAsync(client.Id)" disabled="@_isBusy">
+                                    <i class="bi bi-trash-fill" aria-hidden="true"></i>
+                                </button>
+                            </div>
                         </td>
                     </tr>
                 }

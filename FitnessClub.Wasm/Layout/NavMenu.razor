@@ -1,6 +1,11 @@
 ﻿<div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
-        <a class="navbar-brand" href="">OLIMP</a>
+        <a class="navbar-brand d-flex align-items-center gap-2" href="">
+            <OlympusLogo Size="26"/>
+            <span class="olimp-brand">Olympus</span>
+            <span>|</span>
+            <span class="admin-text">Панель Администратора</span>
+        </a>
         <button title="Navigation menu" class="navbar-toggler" @onclick="ToggleNavMenu">
             <span class="navbar-toggler-icon"></span>
         </button>
@@ -11,37 +16,37 @@
     <nav class="nav flex-column">
         <div class="nav-item px-3">
             <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span>Главная
+                <i class="bi bi-house-door-fill me-2" aria-hidden="true"></i>Главная
             </NavLink>
         </div>
         <div class="nav-item px-3">
             <NavLink class="nav-link" href="specializations">
-                Специализации
+                <i class="bi bi-award-fill me-2" aria-hidden="true"></i>Специализации
             </NavLink>
         </div>
         <div class="nav-item px-3">
             <NavLink class="nav-link" href="clients">
-                Клиенты
+                <i class="bi bi-people-fill me-2" aria-hidden="true"></i>Клиенты
             </NavLink>
         </div>
         <div class="nav-item px-3">
             <NavLink class="nav-link" href="trainers">
-                Тренеры
+                <i class="bi bi-person-badge-fill me-2" aria-hidden="true"></i>Тренеры
             </NavLink>
         </div>
         <div class="nav-item px-3">
             <NavLink class="nav-link" href="gymhalls">
-                Залы
+                <i class="bi bi-door-open-fill me-2" aria-hidden="true"></i>Залы
             </NavLink>
         </div>
         <div class="nav-item px-3">
             <NavLink class="nav-link" href="trainingsessions">
-                Тренировки
+                <i class="bi bi-stopwatch-fill me-2" aria-hidden="true"></i>Тренировки
             </NavLink>
         </div>
         <div class="nav-item px-3">
             <NavLink class="nav-link" href="analytics">
-                Аналитика
+                <i class="bi bi-graph-up-arrow me-2" aria-hidden="true"></i>Аналитика
             </NavLink>
         </div>
     </nav>
