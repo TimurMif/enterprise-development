@@ -1,0 +1,274 @@
+@page "/clients"
+@using FitnessClub.Contracts.Dto
+@using FitnessClub.Domain.Enums
+@using FitnessClub.Wasm.Services
+@inject CrudApiService Crud
+@inject IJSRuntime Js
+
+<PageTitle>Клиенты</PageTitle>
+
+<h1>Клиенты фитнес-клуба</h1>
+
+@if (!string.IsNullOrEmpty(_error))
+{
+    <div class="alert alert-danger">@_error</div>
+}
+
+<div class="card p-3 mb-4">
+    <h4>@(_editingId.HasValue ? "Редактирование клиента" : "Добавление клиента")</h4>
+
+    <EditForm Model="@_model" OnValidSubmit="SaveAsync">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Фамилия *</label>
+                <InputText class="form-control" @bind-Value="_model.LastName" disabled="@_isBusy" />
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Имя *</label>
+                <InputText class="form-control" @bind-Value="_model.FirstName" disabled="@_isBusy" />
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Отчество</label>
+                <InputText class="form-control" @bind-Value="_model.MiddleName" disabled="@_isBusy" />
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Пол *</label>
+                <InputSelect class="form-select" @bind-Value="_model.Gender" disabled="@_isBusy">
+                    <option value="@Gender.Male">Мужской</option>
+                    <option value="@Gender.Female">Женский</option>
+                </InputSelect>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Дата рождения *</label>
+                <InputDate class="form-control" @bind-Value="_model.DateOfBirth" disabled="@_isBusy" />
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Номер паспорта *</label>
+                <InputText class="form-control" @bind-Value="_model.PassportNumber" disabled="@_isBusy" placeholder="4000 123456" />
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Телефон *</label>
+                <InputText class="form-control" @bind-Value="_model.PhoneNumber" disabled="@_isBusy" placeholder="+7 (999) 123-45-67" />
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <label class="form-label">Начало абонемента *</label>
+                <InputDate class="form-control" @bind-Value="_model.SubscriptionStartDate" disabled="@_isBusy" />
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <label class="form-label">Конец абонемента *</label>
+                <InputDate class="form-control" @bind-Value="_model.SubscriptionEndDate" disabled="@_isBusy" />
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" disabled="@_isBusy">
+            @(_editingId.HasValue ? "Сохранить изменения" : "Добавить клиента")
+        </button>
+
+        @if (_editingId.HasValue)
+        {
+            <button type="button" class="btn btn-secondary ms-2" @onclick="ResetForm" disabled="@_isBusy">
+                Отмена
+            </button>
+        }
+    </EditForm>
+</div>
+
+<h4>Список клиентов</h4>
+
+@if (_isBusy && _clients.Count == 0)
+{
+    <p>Загрузка...</p>
+}
+else if (_clients.Count == 0)
+{
+    <p class="text-muted">Клиенты не найдены.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th style="width:60px">ID</th>
+                    <th>Фамилия</th>
+                    <th>Имя</th>
+                    <th>Отчество</th>
+                    <th style="width:80px">Пол</th>
+                    <th style="width:120px">Дата рождения</th>
+                    <th>Паспорт</th>
+                    <th>Телефон</th>
+                    <th style="width:120px">Начало</th>
+                    <th style="width:120px">Конец</th>
+                    <th style="width:160px">Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var client in _clients)
+                {
+                    <tr>
+                        <td>@client.Id</td>
+                        <td>@client.LastName</td>
+                        <td>@client.FirstName</td>
+                        <td>@client.MiddleName</td>
+                        <td>@(client.Gender == Gender.Male ? "М" : "Ж")</td>
+                        <td>@client.DateOfBirth.ToString("dd.MM.yyyy")</td>
+                        <td>@client.PassportNumber</td>
+                        <td>@PhoneFormatter.Format(client.PhoneNumber)</td>
+                        <td>@client.SubscriptionStartDate.ToString("dd.MM.yyyy")</td>
+                        <td>@client.SubscriptionEndDate.ToString("dd.MM.yyyy")</td>
+                        <td>
+                            <button class="btn btn-sm btn-warning" @onclick="() => StartEdit(client)" disabled="@_isBusy">
+                                Изменить
+                            </button>
+                            <button class="btn btn-sm btn-danger ms-1" @onclick="() => DeleteAsync(client.Id)" disabled="@_isBusy">
+                                Удалить
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    private List<ClientDto> _clients = [];
+    private ClientEditDto _model = new()
+    {
+        LastName = "",
+        FirstName = "",
+        MiddleName = "",
+        Gender = Gender.Male,
+        DateOfBirth = new DateOnly(2000, 1, 1),
+        PassportNumber = "",
+        PhoneNumber = "",
+        SubscriptionStartDate = DateOnly.FromDateTime(DateTime.Today),
+        SubscriptionEndDate = DateOnly.FromDateTime(DateTime.Today.AddYears(1))
+    };
+    private int? _editingId;
+    private string _error = "";
+    private bool _isBusy;
+
+    protected override async Task OnInitializedAsync() => await ExecuteAsync(LoadAsync);
+
+    private async Task LoadAsync()
+        => _clients = (await Crud.GetAllAsync<ClientDto>("Clients"))
+                     .OrderBy(c => c.Id).ToList();
+
+    private async Task SaveAsync()
+    {
+        if (_model.SubscriptionEndDate < _model.SubscriptionStartDate)
+        {
+            _error = "Дата окончания абонемента не может быть раньше даты начала.";
+            return;
+        }
+
+        await ExecuteAsync(async () =>
+        {
+            if (_editingId.HasValue)
+                await Crud.UpdateAsync("Clients", _editingId.Value, _model);
+            else
+                await Crud.CreateAsync("Clients", _model);
+
+            ResetForm();
+            await LoadAsync();
+        });
+    }
+
+    private void StartEdit(ClientDto client)
+    {
+        _editingId = client.Id;
+        _model = new ClientEditDto
+        {
+            LastName = client.LastName,
+            FirstName = client.FirstName,
+            MiddleName = client.MiddleName ?? "",
+            Gender = client.Gender,
+            DateOfBirth = client.DateOfBirth,
+            PassportNumber = client.PassportNumber,
+            PhoneNumber = PhoneFormatter.Format(client.PhoneNumber),
+            SubscriptionStartDate = client.SubscriptionStartDate,
+            SubscriptionEndDate = client.SubscriptionEndDate
+        };
+        _error = "";
+    }
+
+    private async Task DeleteAsync(int id)
+    {
+        await ExecuteAsync(async () =>
+        {
+            if (!await Js.InvokeAsync<bool>("confirm", "Удалить клиента?"))
+                return;
+
+            await Crud.DeleteAsync("Clients", id);
+
+            if (_editingId == id) ResetForm();
+            await LoadAsync();
+        });
+    }
+
+    private void ResetForm()
+    {
+        _editingId = null;
+        _model = new ClientEditDto
+        {
+            LastName = "",
+            FirstName = "",
+            MiddleName = "",
+            Gender = Gender.Male,
+            DateOfBirth = new DateOnly(2000, 1, 1),
+            PassportNumber = "",
+            PhoneNumber = "",
+            SubscriptionStartDate = DateOnly.FromDateTime(DateTime.Today),
+            SubscriptionEndDate = DateOnly.FromDateTime(DateTime.Today.AddYears(1))
+        };
+        _error = "";
+    }
+
+    private async Task ExecuteAsync(Func<Task> action)
+    {
+        _error = "";
+        _isBusy = true;
+        try
+        {
+            await action();
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.Conflict)
+        {
+            _error = "Невозможно удалить: этот клиент записан на тренировки. Сначала удалите связанные тренировки.";
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.BadRequest)
+        {
+            _error = "Сервер отклонил запрос: проверьте корректность введённых данных.";
+        }
+        catch (HttpRequestException ex)
+        {
+            _error = $"Сервер вернул ошибку {(int?)ex.StatusCode}: {ex.Message}";
+        }
+        catch (Exception ex)
+        {
+            _error = $"Не удалось выполнить операцию: {ex.Message}";
+        }
+        finally
+        {
+            _isBusy = false;
+        }
+    }
+}

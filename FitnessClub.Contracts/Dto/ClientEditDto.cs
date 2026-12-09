@@ -12,50 +12,50 @@ public record ClientEditDto
     /// Номер паспорта
     /// </summary>
     [Required(ErrorMessage = "Номер паспорта обязателен")]
-    public required string PassportNumber { get; init; }
+    public required string PassportNumber { get; set; }
     
     /// <summary>
     /// Имя
     /// </summary>
     [Required(ErrorMessage = "Имя обязательно")]
-    public required string FirstName { get; init; }
+    public required string FirstName { get; set; }
     
     /// <summary>
     /// Фамилия
     /// </summary>
     [Required(ErrorMessage = "Фамилия обязательна")]
-    public required string LastName { get; init; }
+    public required string LastName { get; set; }
     
     /// <summary>
     /// Отчество
     /// </summary>
-    public string? MiddleName { get; init; }
+    public string? MiddleName { get; set; }
 
     /// <summary>
     /// Пол клиента
     /// </summary>
     [EnumDataType(typeof(Gender), ErrorMessage = "Некорректное значение пола")]
-    public Gender Gender { get; init; }
+    public Gender Gender { get; set; }
     
     /// <summary>
     /// Дата рождения
     /// </summary>
-    public DateOnly DateOfBirth { get; init; }
+    public DateOnly DateOfBirth { get; set; }
     
     /// <summary>
     /// Номер телефона
     /// </summary>
     [Required(ErrorMessage = "Номер телефона обязателен")]
     [Phone(ErrorMessage = "Некорректный формат телефона")]
-    public required string PhoneNumber { get; init; }
+    public required string PhoneNumber { get; set; }
     
     /// <summary>
     /// Дата начала абонемента
     /// </summary>
-    public DateOnly SubscriptionStartDate { get; init; }
+    public DateOnly SubscriptionStartDate { get; set; }
     
     /// <summary>
     /// Дата окончания абонемента
     /// </summary>
-    public DateOnly SubscriptionEndDate { get; init; }
+    public DateOnly SubscriptionEndDate { get; set; }
 }

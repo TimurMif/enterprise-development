@@ -11,5 +11,5 @@ public record SpecializationEditDto
     /// Название специализации
     /// </summary>
     [Required(ErrorMessage = "Название специализации обязательно")]
-    public required string Name { get; init; }
+    public required string Name { get; set; }
 }

@@ -10,10 +10,10 @@ public record GymHallEditDto
     /// <summary>
     /// Название зала
     /// </summary>
-    public required string Name { get; init; }
+    public required string Name { get; set; }
     
     /// <summary>
     /// Вместимость зала
     /// </summary>
-    public int Capacity { get; init; }
+    public int Capacity { get; set; }
 }

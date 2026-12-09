@@ -2,7 +2,7 @@
 @using FitnessClub.Contracts.Dto
 @using FitnessClub.Wasm.Services
 @inject CrudApiService Crud
-@inject IJSRuntime JS
+@inject IJSRuntime Js
 
 <PageTitle>Залы</PageTitle>
 
@@ -16,24 +16,33 @@
 <div class="card p-3 mb-4">
     <h4>@(_editingId.HasValue ? "Редактирование зала" : "Добавление зала")</h4>
 
-    <div class="mb-3">
-        <label class="form-label">Название</label>
-        <input class="form-control" @bind="_name" disabled="@_isBusy" />
-    </div>
+    <EditForm Model="@_model" OnValidSubmit="SaveAsync">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
 
-    <div class="mb-3">
-        <label class="form-label">Вместимость</label>
-        <input type="number" min="1" max="500" class="form-control" @bind="_capacity" disabled="@_isBusy" />
-    </div>
+        <div class="row">
+            <div class="col-md-8 mb-3">
+                <label class="form-label">Название</label>
+                <InputText class="form-control" @bind-Value="_model.Name" disabled="@_isBusy" />
+            </div>
 
-    <button class="btn btn-primary" @onclick="SaveAsync" disabled="@_isBusy">
-        @(_editingId.HasValue ? "Сохранить изменения" : "Добавить")
-    </button>
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Вместимость</label>
+                <InputNumber class="form-control" @bind-Value="_model.Capacity" disabled="@_isBusy" />
+            </div>
+        </div>
 
-    @if (_editingId.HasValue)
-    {
-        <button class="btn btn-secondary ms-2" @onclick="ResetForm" disabled="@_isBusy">Отмена</button>
-    }
+        <button type="submit" class="btn btn-primary" disabled="@_isBusy">
+            @(_editingId.HasValue ? "Сохранить изменения" : "Добавить")
+        </button>
+
+        @if (_editingId.HasValue)
+        {
+            <button type="button" class="btn btn-secondary ms-2" @onclick="ResetForm" disabled="@_isBusy">
+                Отмена
+            </button>
+        }
+    </EditForm>
 </div>
 
 <h4>Список залов</h4>
@@ -80,8 +89,7 @@ else
 
 @code {
     private List<GymHallDto> _items = [];
-    private string _name = "";
-    private int _capacity = 15;
+    private GymHallEditDto _model = new() { Name = string.Empty };
     private int? _editingId;
     private string _error = "";
     private bool _isBusy;
@@ -94,25 +102,12 @@ else
 
     private async Task SaveAsync()
     {
-        if (string.IsNullOrWhiteSpace(_name))
-        {
-            _error = "Название не может быть пустым.";
-            return;
-        }
-        if (_capacity < 1)
-        {
-            _error = "Вместимость должна быть не меньше 1.";
-            return;
-        }
-
         await ExecuteAsync(async () =>
         {
-            var dto = new GymHallEditDto { Name = _name, Capacity = _capacity };
-
             if (_editingId.HasValue)
-                await Crud.UpdateAsync("GymHalls", _editingId.Value, dto);
+                await Crud.UpdateAsync("GymHalls", _editingId.Value, _model);
             else
-                await Crud.CreateAsync("GymHalls", dto);
+                await Crud.CreateAsync("GymHalls", _model);
 
             ResetForm();
             await LoadAsync();
@@ -122,8 +117,7 @@ else
     private void StartEdit(GymHallDto item)
     {
         _editingId = item.Id;
-        _name = item.Name;
-        _capacity = item.Capacity;
+        _model = new GymHallEditDto { Name = item.Name, Capacity = item.Capacity };
         _error = "";
     }
 
@@ -131,7 +125,7 @@ else
     {
         await ExecuteAsync(async () =>
         {
-            if (!await JS.InvokeAsync<bool>("confirm", "Удалить зал?"))
+            if (!await Js.InvokeAsync<bool>("confirm", "Удалить зал?"))
                 return;
 
             await Crud.DeleteAsync("GymHalls", id);
@@ -144,8 +138,11 @@ else
     private void ResetForm()
     {
         _editingId = null;
-        _name = "";
-        _capacity = 15;
+        _model = new GymHallEditDto
+        {
+            Name = string.Empty
+        };
+        _error = "";
     }
 
     private async Task ExecuteAsync(Func<Task> action)
