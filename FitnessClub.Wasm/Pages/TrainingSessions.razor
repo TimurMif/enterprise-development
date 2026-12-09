@@ -1,0 +1,333 @@
+@page "/trainingsessions"
+@using FitnessClub.Contracts.Dto
+@using FitnessClub.Wasm.Services
+@inject CrudApiService Crud
+@inject IJSRuntime Js
+
+<PageTitle>Тренировки</PageTitle>
+
+<h1>Тренировки</h1>
+
+@if (!string.IsNullOrEmpty(_error))
+{
+    <div class="alert alert-danger">@_error</div>
+}
+
+<div class="card p-3 mb-4">
+    <h4>@(_editingId.HasValue ? "Редактирование тренировки" : "Добавление тренировки")</h4>
+
+    <EditForm Model="@_model" OnValidSubmit="SaveAsync">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Клиент *</label>
+                <InputSelect class="form-select" @bind-Value="_model.ClientId" disabled="@_isBusy">
+                    <option value="0">-- Выберите клиента --</option>
+                    @foreach (var c in _clients)
+                    {
+                        <option value="@c.Id">@c.LastName @c.FirstName</option>
+                    }
+                </InputSelect>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Тренер *</label>
+                <InputSelect class="form-select" @bind-Value="_model.TrainerId" disabled="@_isBusy">
+                    <option value="0">-- Выберите тренера --</option>
+                    @foreach (var t in _trainers)
+                    {
+                        <option value="@t.Id">@t.LastName @t.FirstName (@t.Specialization.Name)</option>
+                    }
+                </InputSelect>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Зал *</label>
+                <InputSelect class="form-select" @bind-Value="_model.GymHallId" disabled="@_isBusy">
+                    <option value="0">-- Выберите зал --</option>
+                    @foreach (var h in _gymHalls)
+                    {
+                        <option value="@h.Id">@h.Name (вместимость @h.Capacity)</option>
+                    }
+                </InputSelect>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Дата и время *</label>
+                <input type="datetime-local"
+                       class="form-control"
+                       value="@_dateTimeLocal"
+                       disabled="@_isBusy"
+                       @onchange="OnDateTimeChanged" />
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Длительность (минуты) *</label>
+                <InputNumber class="form-control" @bind-Value="_durationMinutes" min="15" max="240" disabled="@_isBusy" />
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Тип занятия</label>
+                <div class="form-check mt-2">
+                    <InputCheckbox class="form-check-input" @bind-Value="_model.IsTrial" disabled="@_isBusy" />
+                    <label class="form-check-label">Пробное занятие</label>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" disabled="@_isBusy">
+            @(_editingId.HasValue ? "Сохранить изменения" : "Добавить тренировку")
+        </button>
+
+        @if (_editingId.HasValue)
+        {
+            <button type="button" class="btn btn-secondary ms-2" @onclick="ResetForm" disabled="@_isBusy">
+                Отмена
+            </button>
+        }
+    </EditForm>
+</div>
+
+<h4>Список тренировок</h4>
+
+@if (_isBusy && _sessions.Count == 0)
+{
+    <p>Загрузка...</p>
+}
+else if (_sessions.Count == 0)
+{
+    <p class="text-muted">Тренировки не найдены.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th style="width:60px">ID</th>
+                    <th>Клиент</th>
+                    <th>Тренер</th>
+                    <th>Зал</th>
+                    <th style="width:170px">Дата и время</th>
+                    <th style="width:100px">Длительность</th>
+                    <th style="width:90px">Пробное</th>
+                    <th style="width:160px">Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in _sessions.OrderBy(x => x.DateTime))
+                {
+                    <tr>
+                        <td>@s.Id</td>
+                        <td>@s.Client?.LastName @s.Client?.FirstName</td>
+                        <td>@s.Trainer?.LastName @s.Trainer?.FirstName</td>
+                        <td>@s.GymHall?.Name</td>
+                        <td>@s.DateTime.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@FormatDuration(s.Duration)</td>
+                        <td>
+                            @if (s.IsTrial)
+                            {
+                                <span class="badge bg-info">Да</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Нет</span>
+                            }
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-warning" @onclick="() => StartEdit(s)" disabled="@_isBusy">
+                                Изменить
+                            </button>
+                            <button class="btn btn-sm btn-danger ms-1" @onclick="() => DeleteAsync(s.Id)" disabled="@_isBusy">
+                                Удалить
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    private List<TrainingSessionDto> _sessions = [];
+    private List<ClientDto> _clients = [];
+    private List<TrainerDto> _trainers = [];
+    private List<GymHallDto> _gymHalls = [];
+
+    private TrainingSessionEditDto _model = new();
+    private string _dateTimeLocal = "";
+
+    private int? _editingId;
+    private string _error = "";
+    private bool _isBusy;
+    private int _durationMinutes = 60; 
+
+    protected override async Task OnInitializedAsync() => await ExecuteAsync(LoadAsync);
+
+    private async Task LoadAsync()
+    {
+        var sessionsTask = Crud.GetAllAsync<TrainingSessionDto>("TrainingSessions");
+        var clientsTask = Crud.GetAllAsync<ClientDto>("Clients");
+        var trainersTask = Crud.GetAllAsync<TrainerDto>("Trainers");
+        var hallsTask = Crud.GetAllAsync<GymHallDto>("GymHalls");
+
+        await Task.WhenAll(sessionsTask, clientsTask, trainersTask, hallsTask);
+
+        _sessions = (await sessionsTask).ToList();
+        _clients = (await clientsTask).OrderBy(x => x.LastName).ToList();
+        _trainers = (await trainersTask).OrderBy(x => x.LastName).ToList();
+        _gymHalls = (await hallsTask).OrderBy(x => x.Id).ToList();
+
+        if (!_editingId.HasValue && _clients.Count > 0)
+        {
+            _model.ClientId = _clients[0].Id;
+            _model.TrainerId = _trainers.Count > 0 ? _trainers[0].Id : 0;
+            _model.GymHallId = _gymHalls.Count > 0 ? _gymHalls[0].Id : 0;
+            _model.DateTime = DateTime.Today.AddHours(10);
+            SetDateTimeLocal(_model.DateTime);
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_model.DateTime == default)
+        {
+            _error = "Укажите дату и время тренировки.";
+            return;
+        }
+
+        if (_durationMinutes is < 15 or > 240)
+        {
+            _error = "Длительность должна быть от 15 до 240 минут.";
+            return;
+        }
+
+        await ExecuteAsync(async () =>
+        {
+            var dto = new TrainingSessionEditDto
+            {
+                ClientId = _model.ClientId,
+                TrainerId = _model.TrainerId,
+                GymHallId = _model.GymHallId,
+                DateTime = DateTime.SpecifyKind(_model.DateTime, DateTimeKind.Utc),
+                Duration = TimeSpan.FromMinutes(_durationMinutes),   // ← минуты → TimeSpan
+                IsTrial = _model.IsTrial
+            };
+
+            if (_editingId.HasValue)
+                await Crud.UpdateAsync("TrainingSessions", _editingId.Value, dto);
+            else
+                await Crud.CreateAsync("TrainingSessions", dto);
+
+            ResetForm();
+            await LoadAsync();
+        });
+    }
+
+    private void StartEdit(TrainingSessionDto session)
+    {
+        _editingId = session.Id;
+        _model = new TrainingSessionEditDto
+        {
+            ClientId = session.ClientId,
+            TrainerId = session.TrainerId,
+            GymHallId = session.GymHallId,
+            DateTime = session.DateTime.ToLocalTime(),
+            IsTrial = session.IsTrial
+        };
+        _durationMinutes = (int)session.Duration.TotalMinutes;
+        SetDateTimeLocal(_model.DateTime);
+        _error = "";
+    }
+
+    private async Task DeleteAsync(int id)
+    {
+        await ExecuteAsync(async () =>
+        {
+            if (!await Js.InvokeAsync<bool>("confirm", "Удалить тренировку?"))
+                return;
+
+            await Crud.DeleteAsync("TrainingSessions", id);
+
+            if (_editingId == id) ResetForm();
+            await LoadAsync();
+        });
+    }
+
+    private void ResetForm()
+    {
+        _editingId = null;
+        _model = new TrainingSessionEditDto
+        {
+            ClientId = _clients.Count > 0 ? _clients[0].Id : 0,
+            TrainerId = _trainers.Count > 0 ? _trainers[0].Id : 0,
+            GymHallId = _gymHalls.Count > 0 ? _gymHalls[0].Id : 0,
+            DateTime = DateTime.Today.AddHours(10)
+        };
+        _durationMinutes = 60;
+        SetDateTimeLocal(_model.DateTime);
+        _error = "";
+    }
+
+    private void SetDateTimeLocal(DateTime dt)
+    {
+        // Формат для input[type=datetime-local]: yyyy-MM-ddTHH:mm
+        _dateTimeLocal = dt.ToString("yyyy-MM-ddTHH:mm");
+    }
+
+    private void OnDateTimeChanged(ChangeEventArgs e)
+    {
+        var value = e.Value?.ToString();
+        if (DateTime.TryParse(value, out var dt))
+        {
+            _model.DateTime = dt;
+            _dateTimeLocal = value;
+        }
+    }
+
+    private static string FormatDuration(TimeSpan duration)
+    {
+        var totalMinutes = (int)duration.TotalMinutes;
+        var hours = totalMinutes / 60;
+        var minutes = totalMinutes % 60;
+
+        if (hours == 0) return $"{minutes} мин";
+        if (minutes == 0) return $"{hours} ч";
+        return $"{hours} ч {minutes} мин";
+    }
+
+    private async Task ExecuteAsync(Func<Task> action)
+    {
+        _error = "";
+        _isBusy = true;
+        try
+        {
+            await action();
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.Conflict)
+        {
+            _error = "Невозможно выполнить операцию: запись конфликтует с существующими данными.";
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.BadRequest)
+        {
+            _error = "Сервер отклонил запрос: проверьте корректность введённых данных.";
+        }
+        catch (HttpRequestException ex)
+        {
+            _error = $"Сервер вернул ошибку {(int?)ex.StatusCode}: {ex.Message}";
+        }
+        catch (Exception ex)
+        {
+            _error = $"Не удалось выполнить операцию: {ex.Message}";
+        }
+        finally
+        {
+            _isBusy = false;
+        }
+    }
+}
