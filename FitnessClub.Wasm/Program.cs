@@ -14,5 +14,6 @@ builder.Services.AddScoped(sp => new HttpClient
 });
 
 builder.Services.AddScoped<CrudApiService>();
+builder.Services.AddScoped<AnalyticsService>();
 
 await builder.Build().RunAsync();

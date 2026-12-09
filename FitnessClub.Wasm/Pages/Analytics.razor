@@ -1,0 +1,400 @@
+@page "/analytics"
+@using FitnessClub.Contracts.Dto
+@using FitnessClub.Wasm.Services
+@inject AnalyticsService Analytic
+@inject CrudApiService Crud
+
+<PageTitle>Аналитика</PageTitle>
+
+<h1>Аналитика фитнес-клуба</h1>
+
+@if (!string.IsNullOrEmpty(_error))
+{
+    <div class="alert alert-danger">@_error</div>
+}
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Тренеры со стажем ≥ 5 лет</h5>
+            </div>
+            <div class="card-body">
+                <button class="btn btn-primary mb-3" @onclick="LoadExperiencedTrainers" disabled="@_isBusy">
+                    @(_isBusy ? "Загрузка..." : "Загрузить")
+                </button>
+                
+                @if (_experiencedTrainers is not null)
+                {
+                    @if (_experiencedTrainers.Count == 0)
+                    {
+                        <p class="text-muted">Тренеры не найдены.</p>
+                    }
+                    else
+                    {
+                        <table class="table table-sm table-striped">
+                            <thead>
+                                <tr>
+                                    <th>ФИО</th>
+                                    <th>Стаж</th>
+                                    <th>Специализация</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var t in _experiencedTrainers)
+                                {
+                                    <tr>
+                                        <td>@t.LastName @t.FirstName</td>
+                                        <td>@t.ExperienceYears лет</td>
+                                        <td>@t.Specialization.Name</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                        <p class="text-muted">Всего: @_experiencedTrainers.Count</p>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">Топ-5 популярных тренеров</h5>
+            </div>
+            <div class="card-body">
+                <button class="btn btn-success mb-3" @onclick="LoadTop5Trainers" disabled="@_isBusy">
+                    @(_isBusy ? "Загрузка..." : "Загрузить")
+                </button>
+                
+                @if (_top5Trainers is not null)
+                {
+                    @if (_top5Trainers.Count == 0)
+                    {
+                        <p class="text-muted">Данные не найдены.</p>
+                    }
+                    else
+                    {
+                        <table class="table table-sm table-striped">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Тренер</th>
+                                    <th>Тренировок</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{ var rank = 1; }
+                                @foreach (var pt in _top5Trainers)
+                                {
+                                    <tr>
+                                        <td><span class="badge bg-secondary">@rank</span></td>
+                                        <td>@pt.Trainer.LastName @pt.Trainer.FirstName</td>
+                                        <td><strong>@pt.SessionsCount</strong></td>
+                                    </tr>
+                                    rank++;
+                                }
+                            </tbody>
+                        </table>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-warning">
+                <h5 class="mb-0">Клиенты с просроченным абонементом</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label">Дата проверки:</label>
+                    <input type="date" class="form-control" @bind="_expiredDate" disabled="@_isBusy" />
+                </div>
+                <button class="btn btn-warning mb-3" @onclick="LoadExpiredSubscriptions" disabled="@_isBusy">
+                    @(_isBusy ? "Загрузка..." : "Проверить")
+                </button>
+                
+                @if (_expiredClients is not null)
+                {
+                    @if (_expiredClients.Count == 0)
+                    {
+                        <p class="text-muted">Нет клиентов с просроченными абонементами.</p>
+                    }
+                    else
+                    {
+                        <table class="table table-sm table-striped">
+                            <thead>
+                                <tr>
+                                    <th>ФИО</th>
+                                    <th>Окончание</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var c in _expiredClients)
+                                {
+                                    <tr>
+                                        <td>@c.LastName @c.FirstName @c.MiddleName</td>
+                                        <td>@c.SubscriptionEndDate.ToString("dd.MM.yyyy")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                        <p class="text-muted">Всего: @_expiredClients.Count</p>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Проверка доступности зала</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label">Зал:</label>
+                    <select class="form-select" @bind="_availabilityHallId" disabled="@_isBusy">
+                        <option value="0">-- Выберите зал --</option>
+                        @foreach (var h in _gymHalls)
+                        {
+                            <option value="@h.Id">@h.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Дата и время:</label>
+                    <input type="datetime-local" class="form-control" @bind="_availabilityDateTime" disabled="@_isBusy" />
+                </div>
+                <button class="btn btn-info mb-3" @onclick="CheckHallAvailability" disabled="@_isBusy">
+                    @(_isBusy ? "Проверка..." : "Проверить")
+                </button>
+                
+                @if (_availabilityResult is not null)
+                {
+                    <div class="alert @(_availabilityResult.Value ? "alert-success" : "alert-danger")">
+                        @if (_availabilityResult.Value)
+                        {
+                            <strong>✅ Зал свободен</strong>
+                        }
+                        else
+                        {
+                            <strong>❌ Зал занят</strong>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12 mb-4">
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">Тренировки в зале за месяц</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Зал:</label>
+                        <select class="form-select" @bind="_sessionsHallId" disabled="@_isBusy">
+                            <option value="0">-- Выберите зал --</option>
+                            @foreach (var h in _gymHalls)
+                            {
+                                <option value="@h.Id">@h.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Год:</label>
+                        <input type="number" class="form-control" @bind="_sessionsYear" min="2020" max="2030" disabled="@_isBusy" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Месяц:</label>
+                        <select class="form-select" @bind="_sessionsMonth" disabled="@_isBusy">
+                            <option value="1">Январь</option>
+                            <option value="2">Февраль</option>
+                            <option value="3">Март</option>
+                            <option value="4">Апрель</option>
+                            <option value="5">Май</option>
+                            <option value="6">Июнь</option>
+                            <option value="7">Июль</option>
+                            <option value="8">Август</option>
+                            <option value="9">Сентябрь</option>
+                            <option value="10">Октябрь</option>
+                            <option value="11">Ноябрь</option>
+                            <option value="12">Декабрь</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn btn-dark mb-3" @onclick="LoadSessionsByMonth" disabled="@_isBusy">
+                    @(_isBusy ? "Загрузка..." : "Загрузить")
+                </button>
+                
+                @if (_sessions is not null)
+                {
+                    @if (_sessions.Count == 0)
+                    {
+                        <p class="text-muted">Тренировки не найдены.</p>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Дата и время</th>
+                                        <th>Клиент</th>
+                                        <th>Тренер</th>
+                                        <th>Длительность</th>
+                                        <th>Пробное</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var s in _sessions.OrderBy(x => x.DateTime))
+                                    {
+                                        <tr>
+                                            <td>@s.DateTime.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                                            <td>@s.Client.LastName @s.Client.FirstName</td>
+                                            <td>@s.Trainer.LastName @s.Trainer.FirstName</td>
+                                            <td>@FormatDuration(s.Duration)</td>
+                                            <td>
+                                                @if (s.IsTrial)
+                                                {
+                                                    <span class="badge bg-info">Да</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-secondary">Нет</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="text-muted">Всего тренировок: @_sessions.Count</p>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<TrainerDto>? _experiencedTrainers;
+    private List<PopularTrainerDto>? _top5Trainers;
+    private List<ClientDto>? _expiredClients;
+    private List<TrainingSessionDto>? _sessions;
+    private bool? _availabilityResult;
+    private List<GymHallDto> _gymHalls = [];
+
+    private DateOnly _expiredDate = DateOnly.FromDateTime(DateTime.Today);
+    private int _availabilityHallId;
+    private DateTime _availabilityDateTime = DateTime.Today.AddHours(10);
+    private int _sessionsHallId;
+    private int _sessionsYear = DateTime.Today.Year;
+    private int _sessionsMonth = DateTime.Today.Month;
+
+    private string _error = "";
+    private bool _isBusy;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _gymHalls = await Crud.GetAllAsync<GymHallDto>("GymHalls");
+        }
+        catch (Exception ex)
+        {
+            _error = $"Ошибка загрузки залов: {ex.Message}";
+        }
+    }
+
+    private async Task LoadExperiencedTrainers()
+    {
+        await ExecuteAsync(async () =>
+        {
+            _experiencedTrainers = await Analytic.GetExperiencedTrainersAsync();
+        });
+    }
+
+    private async Task LoadTop5Trainers()
+    {
+        await ExecuteAsync(async () =>
+        {
+            _top5Trainers = await Analytic.GetTop5TrainersAsync();
+        });
+    }
+
+    private async Task LoadExpiredSubscriptions()
+    {
+        await ExecuteAsync(async () =>
+        {
+            _expiredClients = await Analytic.GetExpiredSubscriptionsAsync(_expiredDate);
+        });
+    }
+
+    private async Task CheckHallAvailability()
+    {
+        if (_availabilityHallId == 0)
+        {
+            _error = "Выберите зал.";
+            return;
+        }
+
+        await ExecuteAsync(async () =>
+        {
+            _availabilityResult = await Analytic.CheckHallAvailabilityAsync(_availabilityHallId, _availabilityDateTime);
+        });
+    }
+
+    private async Task LoadSessionsByMonth()
+    {
+        if (_sessionsHallId == 0)
+        {
+            _error = "Выберите зал.";
+            return;
+        }
+
+        await ExecuteAsync(async () =>
+        {
+            _sessions = await Analytic.GetSessionsByHallMonthAsync(_sessionsHallId, _sessionsYear, _sessionsMonth);
+        });
+    }
+
+    private static string FormatDuration(TimeSpan duration)
+    {
+        var totalMinutes = (int)duration.TotalMinutes;
+        var hours = totalMinutes / 60;
+        var minutes = totalMinutes % 60;
+
+        if (hours == 0) return $"{minutes} мин";
+        if (minutes == 0) return $"{hours} ч";
+        return $"{hours} ч {minutes} мин";
+    }
+
+    private async Task ExecuteAsync(Func<Task> action)
+    {
+        _error = "";
+        _isBusy = true;
+        try
+        {
+            await action();
+        }
+        catch (Exception ex)
+        {
+            _error = $"Ошибка: {ex.Message}";
+        }
+        finally
+        {
+            _isBusy = false;
+        }
+    }
+}
