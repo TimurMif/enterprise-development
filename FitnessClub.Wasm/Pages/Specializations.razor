@@ -2,43 +2,42 @@
 @using FitnessClub.Contracts.Dto
 @using FitnessClub.Wasm.Services
 @inject CrudApiService Crud
-@using System.Net
 @inject IJSRuntime JS
 
 <PageTitle>Специализации</PageTitle>
 
 <h1>Специализации тренеров</h1>
 
-@if (!string.IsNullOrEmpty(error))
+@if (!string.IsNullOrEmpty(_error))
 {
-    <div class="alert alert-danger">@error</div>
+    <div class="alert alert-danger">@_error</div>
 }
 
 <div class="card p-3 mb-4">
-    <h4>@(editingId.HasValue ? "Редактирование специализации" : "Добавление специализации")</h4>
+    <h4>@(_editingId.HasValue ? "Редактирование специализации" : "Добавление специализации")</h4>
 
     <div class="mb-3">
         <label class="form-label">Название</label>
-        <input class="form-control" @bind="name" disabled="@isBusy" />
+        <input class="form-control" @bind="_name" disabled="@_isBusy" />
     </div>
 
-    <button class="btn btn-primary" @onclick="SaveAsync" disabled="@isBusy">
-        @(editingId.HasValue ? "Сохранить изменения" : "Добавить")
+    <button class="btn btn-primary" @onclick="SaveAsync" disabled="@_isBusy">
+        @(_editingId.HasValue ? "Сохранить изменения" : "Добавить")
     </button>
 
-    @if (editingId.HasValue)
+    @if (_editingId.HasValue)
     {
-        <button class="btn btn-secondary ms-2" @onclick="ResetForm" disabled="@isBusy">Отмена</button>
+        <button class="btn btn-secondary ms-2" @onclick="ResetForm" disabled="@_isBusy">Отмена</button>
     }
 </div>
 
 <h4>Список специализаций</h4>
 
-@if (isBusy && items.Count == 0)
+@if (_isBusy && _items.Count == 0)
 {
     <p>Загрузка...</p>
 }
-else if (items.Count == 0)
+else if (_items.Count == 0)
 {
     <p>Специализации не найдены.</p>
 }
@@ -53,16 +52,16 @@ else
             </tr>
         </thead>
         <tbody>
-            @foreach (var item in items)
+            @foreach (var item in _items)
             {
                 <tr>
                     <td>@item.Id</td>
                     <td>@item.Name</td>
                     <td>
-                        <button class="btn btn-sm btn-warning" @onclick="() => StartEdit(item)" disabled="@isBusy">
+                        <button class="btn btn-sm btn-warning" @onclick="() => StartEdit(item)" disabled="@_isBusy">
                             Изменить
                         </button>
-                        <button class="btn btn-sm btn-danger ms-1" @onclick="() => DeleteAsync(item.Id)" disabled="@isBusy">
+                        <button class="btn btn-sm btn-danger ms-1" @onclick="() => DeleteAsync(item.Id)" disabled="@_isBusy">
                             Удалить
                         </button>
                     </td>
@@ -73,32 +72,32 @@ else
 }
 
 @code {
-    private List<SpecializationDto> items = [];
-    private string name = "";
-    private int? editingId;
-    private string error = "";
-    private bool isBusy;
+    private List<SpecializationDto> _items = [];
+    private string _name = "";
+    private int? _editingId;
+    private string _error = "";
+    private bool _isBusy;
 
     protected override async Task OnInitializedAsync() => await ExecuteAsync(LoadAsync);
 
     private async Task LoadAsync()
-        => items = (await Crud.GetAllAsync<SpecializationDto>("Specializations"))
+        => _items = (await Crud.GetAllAsync<SpecializationDto>("Specializations"))
                    .OrderBy(x => x.Id).ToList();
 
     private async Task SaveAsync()
     {
-        if (string.IsNullOrWhiteSpace(name))
+        if (string.IsNullOrWhiteSpace(_name))
         {
-            error = "Название не может быть пустым.";
+            _error = "Название не может быть пустым.";
             return;
         }
 
         await ExecuteAsync(async () =>
         {
-            var dto = new SpecializationEditDto { Name = name };
+            var dto = new SpecializationEditDto { Name = _name };
 
-            if (editingId.HasValue)
-                await Crud.UpdateAsync("Specializations", editingId.Value, dto);
+            if (_editingId.HasValue)
+                await Crud.UpdateAsync("Specializations", _editingId.Value, dto);
             else
                 await Crud.CreateAsync("Specializations", dto);
 
@@ -109,9 +108,9 @@ else
 
     private void StartEdit(SpecializationDto item)
     {
-        editingId = item.Id;
-        name = item.Name;
-        error = "";
+        _editingId = item.Id;
+        _name = item.Name;
+        _error = "";
     }
 
     private async Task DeleteAsync(int id)
@@ -123,41 +122,41 @@ else
 
             await Crud.DeleteAsync("Specializations", id);
 
-            if (editingId == id) ResetForm();
+            if (_editingId == id) ResetForm();
             await LoadAsync();
         });
     }
 
     private void ResetForm()
     {
-        editingId = null;
-        name = "";
+        _editingId = null;
+        _name = "";
     }
 
     private async Task ExecuteAsync(Func<Task> action)
     {
-        error = "";
-        isBusy = true;
+        _error = "";
+        _isBusy = true;
         try
         {
             await action();
         }
         catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.Conflict)
         {
-            error = "Невозможно удалить: эта специализация назначена одному или нескольким тренерам. " +
+            _error = "Невозможно удалить: эта специализация назначена одному или нескольким тренерам. " +
                     "Сначала измените или удалите связанных тренеров.";
         }
         catch (HttpRequestException ex)
         {
-            error = $"Сервер вернул ошибку {(int?)ex.StatusCode}: {ex.Message}";
+            _error = $"Сервер вернул ошибку {(int?)ex.StatusCode}: {ex.Message}";
         }
         catch (Exception ex)
         {
-            error = $"Не удалось выполнить операцию: {ex.Message}";
+            _error = $"Не удалось выполнить операцию: {ex.Message}";
         }
         finally
         {
-            isBusy = false;
+            _isBusy = false;
         }
     }
 }
