@@ -218,7 +218,8 @@ else
     {
         await ExecuteAsync(async () =>
         {
-            if (!await Js.InvokeAsync<bool>("confirm", "Удалить клиента?"))
+            if (!await Js.InvokeAsync<bool>("confirm",
+                    "Удалить клиента? Все его тренировки тоже будут удалены."))
                 return;
 
             await Crud.DeleteAsync("Clients", id);
@@ -253,10 +254,6 @@ else
         try
         {
             await action();
-        }
-        catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.Conflict)
-        {
-            _error = "Невозможно удалить: этот клиент записан на тренировки. Сначала удалите связанные тренировки.";
         }
         catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.BadRequest)
         {

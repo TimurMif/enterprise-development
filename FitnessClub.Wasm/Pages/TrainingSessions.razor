@@ -218,7 +218,7 @@ else
                 ClientId = _model.ClientId,
                 TrainerId = _model.TrainerId,
                 GymHallId = _model.GymHallId,
-                DateTime = DateTime.SpecifyKind(_model.DateTime, DateTimeKind.Utc),
+                DateTime = _model.DateTime.ToUniversalTime(),
                 Duration = TimeSpan.FromMinutes(_durationMinutes),   // ← минуты → TimeSpan
                 IsTrial = _model.IsTrial
             };

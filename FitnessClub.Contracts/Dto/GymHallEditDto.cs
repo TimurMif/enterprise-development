@@ -10,10 +10,12 @@ public record GymHallEditDto
     /// <summary>
     /// Название зала
     /// </summary>
+    [Required(ErrorMessage = "Название зала обязательно")]
     public required string Name { get; set; }
     
     /// <summary>
     /// Вместимость зала
     /// </summary>
+    [Range(1, int.MaxValue, ErrorMessage = "Вместимость должна быть больше нуля")]
     public int Capacity { get; set; }
 }

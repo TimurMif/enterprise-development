@@ -129,7 +129,8 @@ else
     {
         await ExecuteAsync(async () =>
         {
-            if (!await Js.InvokeAsync<bool>("confirm", "Удалить зал?"))
+            if (!await Js.InvokeAsync<bool>("confirm",
+                    "Удалить зал? Все тренировки в этом зале тоже будут удалены."))
                 return;
 
             await Crud.DeleteAsync("GymHalls", id);
@@ -156,10 +157,6 @@ else
         try
         {
             await action();
-        }
-        catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.Conflict)
-        {
-            _error = "Невозможно удалить: этот зал используется в тренировках. Сначала удалите связанные тренировки.";
         }
         catch (HttpRequestException ex)
         {

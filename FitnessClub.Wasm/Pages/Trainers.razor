@@ -192,11 +192,18 @@ else
     {
         var trainersTask = Crud.GetAllAsync<TrainerDto>("Trainers");
         var specsTask = Crud.GetAllAsync<SpecializationDto>("Specializations");
-    
+
         await Task.WhenAll(trainersTask, specsTask);
-    
+
         _trainers = trainersTask.Result.OrderBy(x => x.Id).ToList();
         _specializations = specsTask.Result.OrderBy(x => x.Id).ToList();
+
+        if (!_editingId.HasValue
+            && _specializations.Count > 0
+            && _specializations.All(s => s.Id != _model.SpecializationId))
+        {
+            _model.SpecializationId = _specializations[0].Id;
+        }
     }
 
     private async Task SaveAsync()
@@ -235,7 +242,8 @@ else
     {
         await ExecuteAsync(async () =>
         {
-            if (!await Js.InvokeAsync<bool>("confirm", "Удалить тренера?"))
+            if (!await Js.InvokeAsync<bool>("confirm",
+                    "Удалить тренера? Все его тренировки тоже будут удалены."))
                 return;
 
             await Crud.DeleteAsync("Trainers", id);
@@ -273,10 +281,6 @@ else
         try
         {
             await action();
-        }
-        catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.Conflict)
-        {
-            _error = "Невозможно удалить: этот тренер проводит тренировки. Сначала удалите связанные тренировки.";
         }
         catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.BadRequest)
         {
